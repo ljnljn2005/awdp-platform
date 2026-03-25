@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+  <div class="col-md-8">
+    <h2>{{ challenge.title }} <small class="text-muted">（{{ challenge.points }} 分）</small></h2>
+    <div class="mb-3">{{ (challenge.description or '')|replace('\n', '<br>')|safe }}</div>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">提交 Flag（攻击）</h5>
+        {% if already_correct %}
+          <div class="alert alert-success">你已正确提交过此题，得分已计入。</div>
+        {% else %}
+          <form method="post">
+            {{ form.hidden_tag() }}
+            <div class="mb-2">{{ form.flag.label }} {{ form.flag(class_='form-control') }}</div>
+            <div>{{ form.submit(class_='btn btn-primary') }}</div>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">防御包（防守）</h5>
+        <p>上传防护包供管理员评估或手动运行评估脚本。</p>
+        <ul class="small">
+          <li>接受的格式：<strong>只接受补丁包</strong>（不要包含 <code>Dockerfile</code>）。补丁包需包含 <code>target_image</code> 或 <code>image</code>，可选提供 <code>update.sh</code> 用于在容器内应用补丁。</li>
+          <li>补丁包中应包含替换后的二进制及必要脚本；<code>update.sh</code> 应负责把补丁部署到 <code>/home/ctf/pwn</code> 并设置正确权限（平台会验证 <code>update.sh</code> 是否引用该路径）。</li>
+        </ul>
+        <a href="/defend/{{ challenge.id }}/upload" class="btn btn-secondary btn-sm">上传防护包</a>
+        <a href="/defend/{{ challenge.id }}/upload" class="btn btn-link btn-sm">查看详细上传与修复说明</a>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">最近提交记录</h5>
+        {% if submissions %}
+          <ul class="list-group list-group-flush">
+          {% for s in submissions %}
+            <li class="list-group-item">
+              <strong>{{ s.user.username }}</strong>
+              <span class="text-muted">— {{ s.created_at }}</span>
+              {% if s.correct %}
+                <span class="badge bg-success ms-2">正确</span>
+              {% else %}
+                <span class="badge bg-secondary ms-2">错误</span>
+              {% endif %}
+            </li>
+          {% endfor %}
+          </ul>
+        {% else %}
+          <p>暂无提交记录。</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">防护包历史</h5>
+        {% if defenses %}
+          <ul class="list-group list-group-flush">
+          {% for d in defenses %}
+            <li class="list-group-item">
+              <strong>{{ d.user.username }}</strong>
+              <span class="text-muted">— {{ d.created_at }}</span>
+              {% set s = d.status %}
+              {% if s == 'uploaded' %}
+                <span class="badge bg-secondary ms-2">已上传，等待评估</span>
+              {% elif s == 'running' %}
+                <span class="badge bg-warning text-dark ms-2">评估中</span>
+              {% elif s == 'error' %}
+                <span class="badge bg-danger ms-2">服务异常</span>
+              {% elif s == 'failed' %}
+                <span class="badge bg-danger ms-2">漏洞被攻破</span>
+              {% elif s == 'success' %}
+                <span class="badge bg-success ms-2">漏洞修复成功（已加分）</span>
+              {% else %}
+                <span class="badge bg-info ms-2">{{ s }}</span>
+              {% endif %}
+              {% if current_user.is_authenticated and current_user.is_admin and challenge.id != 7 %}
+                {% if d.result %}
+                  <div class="mt-1 text-muted d-flex align-items-start">
+                    <div class="flex-grow-1" title="{{ d.result }}">{{ d.result[:300] }}{% if d.result|length > 300 %}...{% endif %}</div>
+                    <div class="ms-2">
+                      <a href="#" class="btn btn-sm btn-outline-primary view-result" data-def-id="{{ d.id }}">查看完整日志</a>
+                      <a href="{{ url_for('main.defense_download', def_id=d.id) }}" class="btn btn-sm btn-outline-secondary">下载</a>
+                    </div>
+                  </div>
+                {% endif %}
+              {% else %}
+                {# 普通做题端仅显示最终状态，不展示错误日志 #}
+              {% endif %}
+            </li>
+          {% endfor %}
+          </ul>
+        {% else %}
+          <p>暂无防护包上传。</p>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+
+  <div class="col-md-4">
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">比赛与轮次</h5>
+        {% if challenge.contest %}
+          <p><strong>比赛：</strong> {{ challenge.contest.name }}</p>
+          {% if active_round %}
+            <p><strong>当前轮次：</strong> {{ active_round.name }}</p>
+            <p class="muted-small">轮次：{{ active_round.start_at }} — {{ active_round.end_at }}</p>
+          {% else %}
+            <p class="text-muted">当前无进行中轮次</p>
+          {% endif %}
+        {% else %}
+          <p class="text-muted">该题未分配到比赛</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">你的得分</h5>
+        <p><strong>全局得分：</strong> {{ user_global_score or 0 }}</p>
+        {% if challenge.contest %}
+          <p><strong>该赛得分：</strong> {{ contest_score or 0 }}</p>
+          <p><strong>本轮得分：</strong> {{ round_score or 0 }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">说明</h5>
+        <p class="muted-small">得分按照 AWDP 动态公式与轮次/加成规则计算；攻防得分公式相同，防守由管理员评估或自动脚本触发。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <div class="modal fade" id="resultModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">评估完整日志</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="resultModalBody">
+          <div class="text-center">加载中…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('.view-result').forEach(function(btn){
+      btn.addEventListener('click', function(e){
+        e.preventDefault();
+        var id = this.dataset.defId;
+        var modalBody = document.getElementById('resultModalBody');
+        modalBody.innerHTML = '<div class="text-center">加载中…</div>';
+        fetch('/defense/' + id + '/result').then(function(r){ return r.text() }).then(function(html){
+          modalBody.innerHTML = html;
+          var modal = new bootstrap.Modal(document.getElementById('resultModal'));
+          modal.show();
+        }).catch(function(err){
+          modalBody.innerHTML = '<div class="text-danger">加载失败：'+err+'</div>';
+          var modal = new bootstrap.Modal(document.getElementById('resultModal'));
+          modal.show();
+        });
+      });
+    });
+  });
+  </script>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4">题目（按比赛分组）</h2>
+
+{% for contest in contests %}
+  {% set chs = contest.challenges.all() %}
+  <div class="card contest-card">
+    <div class="card-body">
+      <h5 class="card-title">{{ contest.name }} <small class="text-muted">— {{ status if status is defined else '' }}</small></h5>
+      {% if contest.description %}<p class="card-text muted-small">{{ contest.description }}</p>{% endif %}
+      <p class="muted-small mb-2">状态：<strong>{{ '未开始' if (contest.start_at and now and now < contest.start_at) else ('已结束' if (contest.end_at and now and now > contest.end_at) else '进行中') }}</strong>
+      {% if contest.start_at %}（开始: {{ contest.start_at }}）{% endif %}{% if contest.end_at %}（结束: {{ contest.end_at }}）{% endif %}</p>
+
+      {% if chs %}
+        <ul class="list-unstyled challenge-list mb-0">
+        {% for c in chs %}
+          <li><a href="/challenge/{{ c.id }}">{{ c.title }}</a> <span class="text-muted">— {{ c.points }} 分</span></li>
+        {% endfor %}
+        </ul>
+      {% else %}
+        <p class="mb-0">暂无题目</p>
+      {% endif %}
+    </div>
+  </div>
+{% endfor %}
+
+<div class="mt-4">
+  <h3>未分组题目</h3>
+  {% if uncat %}
+    <ul class="list-unstyled">
+    {% for c in uncat %}
+      <li><a href="/challenge/{{ c.id }}">{{ c.title }}</a> <span class="text-muted">— {{ c.points }} 分</span></li>
+    {% endfor %}
+    </ul>
+  {% else %}
+    <p>暂无未分组题目</p>
+  {% endif %}
+</div>
+
+{% endblock %}

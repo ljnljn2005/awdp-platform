@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">管理员 - 题目管理</h2>
+  <div>
+    <a class="btn btn-sm btn-outline-secondary me-2" href="/admin/contests">比赛管理</a>
+    <a class="btn btn-sm btn-outline-secondary me-2" href="/admin/defenses">防护包评估</a>
+    <a class="btn btn-sm btn-outline-secondary me-2" href="/admin/submissions">提交记录</a>
+    <a class="btn btn-sm btn-primary" href="/challenges/add">添加题目</a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <p class="muted-small">在添加或编辑题目时，可在数据库 exp_cmd 字段填写官方 exp 命令（例如：python3 /opt/exps/exp.py --target 127.0.0.1:5001）。</p>
+    <div class="list-group">
+      {% for c in challenges %}
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <strong>{{ c.title }}</strong>
+            <div class="muted-small">{{ c.points }} 分</div>
+          </div>
+          <div>
+            <a class="btn btn-sm btn-outline-primary" href="/challenge/{{ c.id }}">查看</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

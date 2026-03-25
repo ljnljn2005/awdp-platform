@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">管理员 - 比赛管理</h2>
+  <a class="btn btn-sm btn-secondary" href="/admin">管理首页</a>
+</div>
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">创建比赛</h5>
+        <form method="post">
+          {{ form.hidden_tag() }}
+          <div class="mb-2">{{ form.name.label }} {{ form.name(class_='form-control') }}</div>
+          <div class="mb-2">{{ form.description.label }} {{ form.description(class_='form-control') }}</div>
+          <div class="mb-2">{{ form.start_at.label }} <input type="datetime-local" name="start_at" value="{{ form.start_at.data or '' }}" class="form-control"></div>
+          <div class="mb-2">{{ form.end_at.label }} <input type="datetime-local" name="end_at" value="{{ form.end_at.data or '' }}" class="form-control"></div>
+          <div>{{ form.submit(class_='btn btn-primary') }}</div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">已有比赛</h5>
+        <ul class="list-group">
+          {% for c in contests %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <strong>{{ c.name }}</strong>
+                <div class="muted-small">{{ c.description or '' }}</div>
+                <div class="muted-small">{% if c.start_at %}开始: {{ c.start_at }}{% endif %} {% if c.end_at %} — 结束: {{ c.end_at }}{% endif %}</div>
+              </div>
+              <div>
+                <a class="btn btn-sm btn-outline-secondary" href="/admin/contests/{{ c.id }}/rounds">管理轮次</a>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

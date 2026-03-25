@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">管理员 - 比赛轮次管理</h2>
+  <a class="btn btn-sm btn-secondary" href="/admin/contests">返回比赛列表</a>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <h5 class="card-title">{{ contest.name }}</h5>
+    <p class="muted-small">{{ contest.description or '' }}</p>
+    <div class="row">
+      <div class="col-md-6">
+        <h6>添加轮次</h6>
+        <form method="post">
+          {{ form.hidden_tag() }}
+          <div class="mb-2">{{ form.name.label }} {{ form.name(class_='form-control') }}</div>
+          <div class="mb-2">{{ form.start_at.label }} <input type="datetime-local" name="start_at" value="{{ form.start_at.data or '' }}" class="form-control"></div>
+          <div class="mb-2">{{ form.end_at.label }} <input type="datetime-local" name="end_at" value="{{ form.end_at.data or '' }}" class="form-control"></div>
+          <div class="mb-2">{{ form.multiplier.label }} {{ form.multiplier(class_='form-control', value=form.multiplier.data or '1.0') }}</div>
+          <div>{{ form.submit(class_='btn btn-primary') }}</div>
+        </form>
+      </div>
+      <div class="col-md-6">
+        <h6>已有轮次</h6>
+        <ul class="list-group">
+        {% for r in rounds %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <strong>{{ r.name }}</strong>
+              <div class="muted-small">{{ r.start_at }} — {{ r.end_at }}</div>
+            </div>
+            <div>倍率: {{ r.multiplier }}</div>
+          </li>
+        {% else %}
+          <li class="list-group-item">暂无轮次</li>
+        {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

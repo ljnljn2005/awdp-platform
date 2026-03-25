@@ -1,0 +1,17 @@
+/* Custom styles for awdp platform */
+body {
+  background: #f8f9fa;
+  color: #212529;
+}
+.navbar-brand { font-weight: 700; }
+.card-title { margin-bottom: 0.5rem; }
+.contest-card + .contest-card { margin-top: 1rem; }
+.challenge-list li { margin-bottom: 0.5rem; }
+footer { font-size: 0.9rem; }
+
+.admin-badge { font-size: 0.75rem; padding: 0.25rem 0.4rem; }
+
+.muted-small { color: #6c757d; font-size: 0.9rem; }
+
+/* Improve form spacing */
+.form-group { margin-bottom: 1rem; }

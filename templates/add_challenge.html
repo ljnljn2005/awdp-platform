@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>添加题目</h2>
+<form method="post">
+  {{ form.hidden_tag() }}
+  <p>{{ form.title.label }} {{ form.title() }}</p>
+  <p>{{ form.description.label }} {{ form.description() }}</p>
+  <p>{{ form.flag.label }} {{ form.flag() }}</p>
+  <p>{{ form.points.label }} {{ form.points() }}</p>
+  <p>{{ form.contest_id.label }} {{ form.contest_id() }}</p>
+  <p>{{ form.submit() }}</p>
+</form>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+  <div class="col-md-8">
+    <h2>{{ contest.name }}</h2>
+    <p class="muted-small">{{ contest.description or '' }}</p>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">轮次（每轮 30 分钟）</h5>
+        {% if rounds %}
+          <ul class="list-group">
+            {% for r in rounds %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>第 {{ r.index }} 轮</div>
+                <div class="text-muted">{{ r.start }} — {{ r.end }}</div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p>比赛尚未设置开始/结束时间。</p>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+  <div class="col-md-4">
+    <div class="card mb-3">
+      <div class="card-body text-center">
+        <h5 class="card-title">当前轮倒计时</h5>
+        {% if active_idx and active_end %}
+          <div id="countdown" class="display-6">--:--:--</div>
+          <script>
+            const endTime = new Date('{{ active_end.isoformat() }}');
+            function updateCountdown(){
+              const now = new Date();
+              let diff = Math.floor((endTime - now)/1000);
+              if(diff < 0) { document.getElementById('countdown').innerText = '已结束'; return; }
+              const h = Math.floor(diff/3600); diff%=3600; const m = Math.floor(diff/60); const s = diff%60;
+              document.getElementById('countdown').innerText = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+            }
+            updateCountdown(); setInterval(updateCountdown, 1000);
+          </script>
+          <p class="muted-small">当前轮: 第 {{ active_idx }} 轮</p>
+        {% else %}
+          <p class="muted-small">当前无进行中轮次</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

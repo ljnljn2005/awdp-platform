@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">排行榜</h2>
+  {% if contests %}
+    <form method="get" class="d-flex">
+      <select name="contest_id" class="form-select form-select-sm me-2">
+        <option value="">全局排行榜</option>
+        {% for c in contests %}
+          <option value="{{ c.id }}" {% if contest_id and c.id == contest_id %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-sm btn-primary">查看</button>
+    </form>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-striped mb-0">
+      <thead>
+        <tr><th style="width:80px">名次</th><th>用户名</th><th style="width:120px">得分</th></tr>
+      </thead>
+      <tbody>
+      {% if contest_id %}
+        {% for r in rows %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ r[0] }}</td>
+            <td>{{ r[1] }}</td>
+          </tr>
+        {% endfor %}
+      {% else %}
+        {% for u in users %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ u.username }}</td>
+            <td>{{ u.score or 0 }}</td>
+          </tr>
+        {% endfor %}
+      {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">管理员 - 防护包评估</h2>
+  <div>
+    <a class="btn btn-sm btn-secondary" href="/admin">管理首页</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr><th>ID</th><th>用户</th><th>题目</th><th>文件</th><th>状态</th><th>结果摘要</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+      {% for d in defenses %}
+        <tr>
+          <td>{{ d.id }}</td>
+          <td>{{ d.user.username }}</td>
+          <td>{{ d.challenge.title }}</td>
+          <td>{{ d.filename.split('/')[-1] }}</td>
+          <td>
+            {% if d.status == 'running' %}
+              <span class="badge bg-warning text-dark">评估中</span>
+            {% elif d.status == 'error' %}
+              <span class="badge bg-danger">服务异常</span>
+            {% elif d.status == 'failed' %}
+              <span class="badge bg-danger">漏洞被攻破</span>
+            {% elif d.status == 'success' %}
+              <span class="badge bg-success">漏洞修复</span>
+            {% else %}
+              <span class="badge bg-secondary">{{ d.status }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if d.result %}
+              <div>{{ d.result[:200] }}{% if d.result|length > 200 %}...{% endif %}</div>
+              <a href="#" class="btn btn-sm btn-outline-primary mt-1 view-result" data-def-id="{{ d.id }}">查看</a>
+            {% else %}
+              -
+            {% endif %}
+          </td>
+          <td>
+            <form method="post" action="/admin/defenses/{{ d.id }}/evaluate" style="display:inline">
+              <button class="btn btn-sm btn-primary" type="submit">评估</button>
+            </form>
+            <a href="{{ url_for('main.defense_download', def_id=d.id) }}" class="btn btn-sm btn-outline-secondary">下载</a>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+ 
+<!-- Modal for viewing full result -->
+<div class="modal fade" id="adminResultModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">评估完整日志</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="adminResultModalBody">
+        <div class="text-center">加载中…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% block scripts %}
+  {{ super() }}
+  <script>
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('.view-result').forEach(function(btn){
+      btn.addEventListener('click', function(e){
+        e.preventDefault();
+        var id = this.dataset.defId;
+        var modalBody = document.getElementById('adminResultModalBody');
+        modalBody.innerHTML = '<div class="text-center">加载中…</div>';
+        fetch('/defense/' + id + '/result').then(function(r){ return r.text() }).then(function(html){
+          modalBody.innerHTML = html;
+          var modal = new bootstrap.Modal(document.getElementById('adminResultModal'));
+          modal.show();
+        }).catch(function(err){
+          modalBody.innerHTML = '<div class="text-danger">加载失败：'+err+'</div>';
+          var modal = new bootstrap.Modal(document.getElementById('adminResultModal'));
+          modal.show();
+        });
+      });
+    });
+  });
+  </script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>为题目 "{{ challenge.title }}" 上传防护包</h2>
+<p>本题只允许提交 <strong>补丁包</strong>（不要包含 <code>Dockerfile</code>）。补丁包应包含 <code>target_image</code> 或 <code>image</code>，并建议提供 <code>update.sh</code> 来在目标容器内应用你的补丁（替换二进制、修改权限等）。平台会把补丁复制进运行的容器并执行 <code>update.sh</code>（若存在），然后用题目配置的官方 <em>exp</em> 进行检测。</p>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <h5 class="card-title">补丁包（必须）示例</h5>
+    <ol>
+      <li>在压缩包根目录放一个 <code>target_image</code> 文本文件，第一行为目标镜像名（例如 <code>ubuntu:22.04</code>）。</li>
+      <li>把需要替换的二进制放入目录（例如 <code>new_binary</code>），并在 <code>update.sh</code> 中实现复制与权限设置。</li>
+      <li>示例 <code>update.sh</code>（必须将程序放到 `/home/ctf/pwn`）：
+        <pre class="small">#!/bin/sh
+    chmod +x pwn
+    mv -f pwn /home/ctf/pwn
+    </pre>
+      </li>
+    </ol>
+    <p class="small text-muted">注意：上传后平台会在服务器上解压并对容器执行补丁操作，请仅上传已审查的文件。</p>
+  </div>
+</div>
+
+<form method="post" enctype="multipart/form-data">
+  {{ form.hidden_tag() }}
+  <p>{{ form.package.label }} {{ form.package() }}</p>
+  <p>{{ form.submit() }}</p>
+</form>
+{% endblock %}
